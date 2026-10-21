@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "zip": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/empaquetar-hostinger.ps1",
+    "deploy": "npm run build && npm run zip"
   },
   "dependencies": {
     "@sanity/image-url": "^2.1.1",

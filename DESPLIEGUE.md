@@ -20,6 +20,24 @@ Antes de subir, comprueba el resultado en local:
 npx serve out        # y abre la URL que imprima
 ```
 
+### Si subes por el Administrador de ficheros (zip)
+
+Usa `npm run zip`, que deja el paquete listo en `../barbaragamiz-hostinger.zip`.
+O en un paso: `npm run deploy` (build + zip).
+
+Da igual quién lo genere, pero **el zip tiene que llevar las rutas con `/`**.
+El estándar ZIP lo exige, y en Windows es fácil incumplirlo: `Compress-Archive`
+y la API `ZipFile` de PowerShell escriben `\`. El extractor de Hostinger crea
+entonces ficheros llamados `404\index.html` en lugar de carpetas; el sitio
+aparece sin estilos, porque `_next/static/` no llega a existir. Ya pasó una vez.
+
+`scripts/empaquetar-hostinger.ps1` escribe las entradas una a una con `/` y
+aborta si alguna sale mal. Comprimir desde el Explorador (clic derecho →
+Enviar a → Carpeta comprimida) también produce rutas válidas.
+
+Al extraer en `public_html`, **borra antes lo que haya**: si quedaron ficheros
+de una subida anterior fallida, se mezclan con los nuevos.
+
 ## `.htaccess`
 
 Vive en [`public/.htaccess`](public/.htaccess), así que el build lo copia solo
