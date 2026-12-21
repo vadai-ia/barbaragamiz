@@ -100,10 +100,10 @@ Actions), con los datos de hPanel → Archivos → Cuentas FTP:
 
 | Secret | Ejemplo |
 | --- | --- |
-| `FTP_SERVER` | `ftp.barbaragamiz.com` o la IP que muestre hPanel |
+| `FTP_SERVER` | la IP que muestre hPanel, sin `ftp://` delante |
 | `FTP_USERNAME` | `u123456789.barbaragamiz` |
 | `FTP_PASSWORD` | la de esa cuenta FTP |
-| `FTP_SERVER_DIR` | `public_html/` (con `/` final; ojo: si la cuenta FTP ya entra en `public_html`, es `./`) |
+| `FTP_SERVER_DIR` | `./` — la cuenta FTP ya entra en `public_html`. Con `public_html/` el sitio acaba en `public_html/public_html/` y la web no cambia (ya pasó) |
 
 **Webhook en Sanity** (sanity.io/manage → proyecto `7f7uya6x` → API →
 Webhooks → Create webhook):
