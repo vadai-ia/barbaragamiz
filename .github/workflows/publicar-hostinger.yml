@@ -52,5 +52,9 @@ jobs:
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
           protocol: ftps
+          # El servidor FTP de Hostinger presenta un certificado *.hstgr.io,
+          # que no coincide con la IP del hosting. "loose" mantiene el cifrado
+          # pero no exige que el nombre coincida.
+          security: loose
           local-dir: ./out/
           server-dir: ${{ secrets.FTP_SERVER_DIR }}
