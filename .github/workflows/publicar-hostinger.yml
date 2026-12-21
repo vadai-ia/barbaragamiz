@@ -31,9 +31,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
@@ -42,19 +42,32 @@ jobs:
 
       - run: npm run build
 
-      # Sincroniza out/ con la carpeta pública. Guarda en el servidor un
-      # fichero de estado (.ftp-deploy-sync-state.json) y en las siguientes
-      # subidas solo manda lo que cambió y borra lo que ya no existe.
+      - name: Instalar lftp
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+
+      # Refleja out/ en la carpeta pública: sube todo y borra lo que ya no
+      # existe en el build (obras eliminadas, chunks de builds anteriores).
+      # Compara contra lo que hay de verdad en el servidor, sin fichero de
+      # estado: una subida manual intermedia no lo desincroniza.
+      #   --transfer-all  sube todo siempre; comparar por fecha o tamaño puede
+      #                   saltarse un HTML que cambió y mide lo mismo.
+      #   .well-known/    lo usa Hostinger para los certificados; no se toca.
+      # Conexión FTPS: Hostinger presenta un certificado *.hstgr.io que no
+      # coincide con la IP, así que se cifra sin verificar el nombre.
       - name: Subir out/ por FTP
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          protocol: ftps
-          # El servidor FTP de Hostinger presenta un certificado *.hstgr.io,
-          # que no coincide con la IP del hosting. "loose" mantiene el cifrado
-          # pero no exige que el nombre coincida.
-          security: loose
-          local-dir: ./out/
-          server-dir: ${{ secrets.FTP_SERVER_DIR }}
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          LFTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_SERVER_DIR: ${{ secrets.FTP_SERVER_DIR }}
+        run: |
+          lftp --env-password -u "$FTP_USERNAME" "$FTP_SERVER" <<EOF
+          set ftp:ssl-force true
+          set ftp:ssl-protect-data true
+          set ssl:verify-certificate no
+          set net:timeout 30
+          set net:max-retries 5
+          set net:reconnect-interval-base 5
+          set cmd:fail-exit true
+          mirror --reverse --delete --transfer-all --parallel=4 --verbose=1 --exclude-glob .well-known/ --exclude-glob cgi-bin/ ./out/ "$FTP_SERVER_DIR"
+          EOF

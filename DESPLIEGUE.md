@@ -91,6 +91,10 @@ hace el build y sube `out/` a Hostinger por FTP. Se dispara:
 
 Así, lo que Bárbara publica en `/studio` aparece en la web en 2–3 minutos.
 
+La subida usa `lftp mirror --delete`: deja `public_html` igual que `out/`, y
+**borra lo que no venga en el build** (salvo `.well-known/` y `cgi-bin/`). No
+guardes ahí ficheros sueltos a mano: la siguiente publicación los quita.
+
 **Secrets del repositorio** (GitHub → Settings → Secrets and variables →
 Actions), con los datos de hPanel → Archivos → Cuentas FTP:
 
