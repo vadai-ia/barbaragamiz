@@ -74,11 +74,53 @@ build**. El `revalidate = 60` de las páginas no tiene efecto sin servidor.
 
 Consecuencia práctica: cuando Bárbara publica una obra nueva desde
 `/studio`, se guarda bien en Sanity, pero **la web pública no la muestra**
-hasta que alguien ejecute `npm run build` y vuelva a subir `out/`.
+hasta que se vuelva a hacer el build y se suba `out/`. Eso lo hace solo el
+workflow de abajo; si no está configurado, hay que hacerlo a mano.
 
 Esto afecta a todo el contenido: obras, series y exposiciones.
 
-### Si se quiere que la web se actualice sola
+### Publicación automática (GitHub Actions + webhook de Sanity)
+
+[`.github/workflows/publicar-hostinger.yml`](.github/workflows/publicar-hostinger.yml)
+hace el build y sube `out/` a Hostinger por FTP. Se dispara:
+
+- con cada push a `main`;
+- cuando Sanity avisa de que se publicó algo (webhook → `repository_dispatch`
+  de tipo `sanity-publish`);
+- a mano, desde GitHub → Actions → *Publicar en Hostinger* → *Run workflow*.
+
+Así, lo que Bárbara publica en `/studio` aparece en la web en 2–3 minutos.
+
+**Secrets del repositorio** (GitHub → Settings → Secrets and variables →
+Actions), con los datos de hPanel → Archivos → Cuentas FTP:
+
+| Secret | Ejemplo |
+| --- | --- |
+| `FTP_SERVER` | `ftp.barbaragamiz.com` o la IP que muestre hPanel |
+| `FTP_USERNAME` | `u123456789.barbaragamiz` |
+| `FTP_PASSWORD` | la de esa cuenta FTP |
+| `FTP_SERVER_DIR` | `public_html/` (con `/` final; ojo: si la cuenta FTP ya entra en `public_html`, es `./`) |
+
+**Webhook en Sanity** (sanity.io/manage → proyecto `7f7uya6x` → API →
+Webhooks → Create webhook):
+
+- URL: `https://api.github.com/repos/vadai-ia/barbaragamiz/dispatches`
+- Dataset: `production` · Trigger on: Create, Update, Delete
+- Filter: `!(_id in path("drafts.**"))` (solo lo publicado, no los borradores)
+- Projection: `{"event_type": "sanity-publish"}`
+- HTTP method: `POST`
+- HTTP headers: `Authorization: Bearer <token>` y
+  `Accept: application/vnd.github+json`
+
+El token es un *fine-grained personal access token* de GitHub limitado a este
+repositorio con permiso **Contents: Read and write** (es el que exige el
+endpoint `dispatches`). Caduca: cuando lo haga, la web deja de actualizarse
+sola y hay que poner uno nuevo en el webhook.
+
+Si una subida falla, se ve en la pestaña Actions de GitHub (y GitHub manda un
+correo al dueño del repo).
+
+### Alternativa: hosting con servidor
 
 Hace falta un hosting donde Next pueda ejecutarse (Vercel y Netlify lo hacen
 en su plan gratuito, conectados a este repositorio). Entonces:

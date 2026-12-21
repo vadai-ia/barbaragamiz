@@ -1,0 +1,56 @@
+# Reconstruye el sitio estático y lo sube a Hostinger por FTP.
+#
+# El sitio es estático (output: "export"): el contenido de Sanity queda fijado
+# en el build. Este workflow es lo que hace que lo que Bárbara publique en
+# /studio llegue a la web sin intervención: un webhook de Sanity lo dispara
+# (repository_dispatch "sanity-publish"). Ver DESPLIEGUE.md.
+
+name: Publicar en Hostinger
+
+on:
+  push:
+    branches: [main]
+  repository_dispatch:
+    types: [sanity-publish]
+  workflow_dispatch:
+
+# Si Bárbara publica varias cosas seguidas, no se lanzan builds en paralelo:
+# uno corre y, como mucho, uno espera; los intermedios se descartan.
+concurrency:
+  group: publicar-hostinger
+  cancel-in-progress: false
+
+env:
+  # Son públicas: acaban dentro del JS que se sirve al navegador.
+  NEXT_PUBLIC_SANITY_PROJECT_ID: 7f7uya6x
+  NEXT_PUBLIC_SANITY_DATASET: production
+  NEXT_PUBLIC_SANITY_API_VERSION: "2024-07-06"
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run build
+
+      # Sincroniza out/ con la carpeta pública. Guarda en el servidor un
+      # fichero de estado (.ftp-deploy-sync-state.json) y en las siguientes
+      # subidas solo manda lo que cambió y borra lo que ya no existe.
+      - name: Subir out/ por FTP
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          local-dir: ./out/
+          server-dir: ${{ secrets.FTP_SERVER_DIR }}
