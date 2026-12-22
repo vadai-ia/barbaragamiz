@@ -81,10 +81,12 @@ cabecera de página y `stack-header` entre una cabecera y su contenido.
 
 ## Scripts
 
-Ambos son idempotentes y nunca sobrescriben lo que ya existe. Sin `--write`
-solo muestran lo que harían.
+Se pueden repetir sin riesgo: los dos de carga nunca sobrescriben lo que ya
+existe y `arreglar-orden` solo corrige `orderRank`. Sin `--write` solo muestran
+lo que harían.
 
 ```bash
 npx tsx scripts/seed-obras.ts --write      # crea series y obras del catálogo
 npx tsx scripts/subir-imagenes.ts --write  # asigna las imágenes desde Cloudinary
+npx tsx scripts/arreglar-orden.ts --write  # corrige el orden de obras y series
 ```

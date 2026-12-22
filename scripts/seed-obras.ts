@@ -17,6 +17,7 @@
  */
 import { readFileSync } from "node:fs";
 import { createClient } from "@sanity/client";
+import { siguienteRango } from "./orden";
 
 // Carga simple de .env.local (sin dependencias extra).
 try {
@@ -178,8 +179,6 @@ function slugify(value: string) {
     .replace(/^-+|-+$/g, "");
 }
 
-const rank = (index: number) => `a${String(index).padStart(6, "0")}`;
-
 const write = process.argv.includes("--write");
 const projectId = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID;
 const dataset = process.env.NEXT_PUBLIC_SANITY_DATASET || "production";
@@ -208,12 +207,13 @@ async function run() {
 
   // Los documentos nuevos se ordenan detrás de los que ya hay, para no
   // quedar intercalados con el orden que se haya fijado en el Studio.
-  let serieRank = projectId
-    ? await client.fetch<number>(`count(*[_type == "serie"])`)
-    : 0;
-  let obraRank = projectId
-    ? await client.fetch<number>(`count(*[_type == "artwork"])`)
-    : 0;
+  const ultimoRango = (tipo: string) =>
+    client.fetch<string | null>(
+      `*[_type == $tipo && defined(orderRank)] | order(orderRank desc)[0].orderRank`,
+      { tipo }
+    );
+  let serieRank = projectId ? await ultimoRango("serie") : null;
+  let obraRank = projectId ? await ultimoRango("artwork") : null;
 
   const transaction = client.transaction();
   const skipped: string[] = [];
@@ -248,10 +248,10 @@ async function run() {
       anio: obra.anio,
       destacada: false,
       ...(serieId ? { serie: { _type: "reference", _ref: serieId } } : {}),
-      orderRank: rank(obraRank + 1),
+      orderRank: siguienteRango(obraRank),
     });
     if (creada) {
-      obraRank += 1;
+      obraRank = siguienteRango(obraRank);
       obrasCount += 1;
     }
     return creada;
@@ -266,10 +266,10 @@ async function run() {
       titulo: serie.titulo,
       slug: { _type: "slug", current: slug },
       categoria: serie.categoria,
-      orderRank: rank(serieRank + 1),
+      orderRank: siguienteRango(serieRank),
     });
     if (serieCreada) {
-      serieRank += 1;
+      serieRank = siguienteRango(serieRank);
       seriesCount += 1;
     }
     console.log(
