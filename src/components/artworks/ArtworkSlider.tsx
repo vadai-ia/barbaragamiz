@@ -2,7 +2,7 @@
 
 import Image, { type ImageLoader } from "next/image";
 import { useEffect, useState } from "react";
-import type { Artwork } from "@/types";
+import type { HeroSlide } from "@/types";
 
 const INTERVAL = 6500;
 
@@ -25,7 +25,7 @@ const sanityLoader: ImageLoader = ({ src, width }) => {
  * zoom lento mientras está visible, fundido entre obras y el título delante.
  * Sin subtítulos ni botones; la línea de progreso es solo decorativa.
  */
-export function ArtworkSlider({ artworks }: { artworks: Artwork[] }) {
+export function ArtworkSlider({ artworks }: { artworks: HeroSlide[] }) {
   const [current, setCurrent] = useState(0);
   // Cuenta cada cambio para reiniciar la animación de la línea de progreso.
   const [cycle, setCycle] = useState(0);
@@ -71,6 +71,7 @@ export function ArtworkSlider({ artworks }: { artworks: Artwork[] }) {
               // principal en pantalla y el fundido no debe esperar a la descarga.
               loading={index === 0 ? undefined : "eager"}
               sizes="100vw"
+              style={{ objectPosition: artwork.posicion }}
               // Zoom corto (5 %): ampliar más resta nitidez a la obra.
               className={`object-cover transition-transform duration-[9000ms] ease-out motion-reduce:scale-100 motion-reduce:transition-none ${
                 ready && active ? "scale-100" : "scale-[1.05]"

@@ -27,6 +27,18 @@ const serieFields = groq`
   }
 `;
 
+// Fotos del hero de la portada, en su orden: obras del catálogo o fotos sueltas.
+export const heroQuery = groq`
+  *[_id == "heroInicio"][0].imagenes[]{
+    "id": _key,
+    _type == "reference" => @->{ titulo, imagen },
+    _type == "foto" => {
+      "titulo": alt,
+      "imagen": { "asset": asset, "crop": crop, "hotspot": hotspot }
+    }
+  }
+`;
+
 // Obras destacadas para la página de inicio (máx. 10, en su orden).
 export const featuredArtworksQuery = groq`
   *[_type == "artwork" && destacada == true] | order(orderRank) [0...10] {

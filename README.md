@@ -31,8 +31,9 @@ las tres primeras.
 
 | Tipo | Descripción |
 |---|---|
-| `artwork` | Una obra. Categoría `Pintura` o `Escultura`. El campo **Pertenece a la serie** es opcional: sin serie es una obra única. |
+| `artwork` | Una obra. Categoría `Pintura`, `Escultura` o `Fotografía`. El campo **Pertenece a la serie** es opcional: sin serie es una obra única. |
 | `serie` | Agrupa obras. Portada opcional; si falta, se usa la imagen de la primera obra. |
+| `heroInicio` | Documento único: las fotos de fondo del hero de la portada, obras del catálogo o fotos sueltas, en orden. Vacío, se usa la selección de `src/sanity/hero.ts`. |
 
 Dos series pueden compartir título (por ejemplo *Lunas* existe en pintura y en
 escultura), por eso la tarjeta muestra la disciplina junto al nombre.
@@ -43,8 +44,8 @@ escultura), por eso la tarjeta muestra la disciplina junto al nombre.
 - `/obras/serie/[slug]` — todas las piezas de una serie.
 - `/obras/[slug]` — ficha de obra, con enlace a su serie si pertenece a una.
 
-Marcar una obra como **Destacada** la lleva al carrusel y a la selección de la
-portada.
+Marcar una obra como **Destacada** la lleva a "Obras seleccionadas" de la
+portada. Las fotos del hero se eligen aparte, en **Hero de inicio**.
 
 ## Sistema editorial
 

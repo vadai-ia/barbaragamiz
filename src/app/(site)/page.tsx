@@ -11,17 +11,12 @@ import { Section } from "@/components/ui/Section";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { featuredPress } from "@/data/press";
 import { getArtworksBySlugs, getFeaturedArtworks } from "@/sanity/lib/artworks";
+import { getHeroSlides } from "@/sanity/lib/hero";
 import { getFeaturedPosts } from "@/sanity/lib/posts";
 
 export const revalidate = 60;
 
 const CLOUDINARY = "https://res.cloudinary.com/dvxrojzi1/image/upload";
-
-// Scroll 1 · Hero. Obras horizontales, de alta resolución y que llenan el
-// lienzo de borde a borde: sin marco ni muro visibles, que a pantalla completa
-// delatan la foto. Un slug que no exista se omite solo, así que "ciudad"
-// entrará en el carrusel el día que se publique en el Studio.
-const heroSlugs = ["ciudad", "grafitopia", "retorica"];
 
 // Punto 9 · la selección de portada son diez pinturas de la carpeta PINTURA,
 // las de mayor formato. Quedan fuera Stain (55 x 76, la más pequeña), Dorado
@@ -118,8 +113,8 @@ const studioProcess = {
 };
 
 export default async function HomePage() {
-  const [heroArtworks, featured, curadas, entradas] = await Promise.all([
-    getArtworksBySlugs(heroSlugs),
+  const [heroSlides, featured, curadas, entradas] = await Promise.all([
+    getHeroSlides(),
     getFeaturedArtworks(),
     getArtworksBySlugs(seleccionSlugs),
     getFeaturedPosts(),
@@ -133,8 +128,8 @@ export default async function HomePage() {
 
   return (
     <>
-      {/* Scroll 1 · Hero */}
-      <ArtworkSlider artworks={heroArtworks} />
+      {/* Scroll 1 · Hero. Las fotos se eligen en el Studio: "Hero de inicio". */}
+      <ArtworkSlider artworks={heroSlides} />
 
       {/* Scroll 2 · Filosofía */}
       <Section width="plus">
