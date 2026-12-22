@@ -10,6 +10,7 @@
 import { readFileSync } from "node:fs";
 import { createClient } from "@sanity/client";
 import { artworks } from "../src/data/artworks";
+import { siguienteRango } from "./orden";
 
 // Carga simple de .env.local (sin dependencias extra).
 try {
@@ -43,12 +44,12 @@ const client = createClient({
   useCdn: false,
 });
 
-const rank = (index: number) => `a${String(index).padStart(6, "0")}`;
-
 async function run() {
   let index = 0;
+  let orderRank: string | undefined;
   for (const artwork of artworks) {
     index += 1;
+    orderRank = siguienteRango(orderRank);
     process.stdout.write(
       `(${index}/${artworks.length}) ${artwork.titulo}… `
     );
@@ -73,7 +74,7 @@ async function run() {
       dimensiones: artwork.dimensiones,
       anio: artwork.año,
       destacada: Boolean(artwork.destacada),
-      orderRank: rank(index),
+      orderRank,
       imagen: {
         _type: "image",
         asset: { _type: "reference", _ref: asset._id },
