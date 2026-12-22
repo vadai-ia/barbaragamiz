@@ -44,11 +44,20 @@ export const artwork = defineType({
     }),
     defineField({
       name: "serie",
-      title: "Pertenece a la serie",
+      title: "Pertenece a la serie (opcional)",
       description:
-        "Déjalo vacío si es una obra única. Si la eliges, la obra se mostrará dentro de la página de esa serie.",
+        "Déjalo vacío si es una obra suelta. Si eliges una serie, la obra se mostrará dentro de la página de esa serie. Las series nuevas se crean en el apartado Series del menú.",
       type: "reference",
       to: [{ type: "serie" }],
+      options: {
+        // Sin botón de crear: desde una obra no se debe acabar en una serie.
+        disableNew: true,
+        // Solo las de su disciplina: hay dos series llamadas "Lunas".
+        filter: ({ document }) => ({
+          filter: "categoria == $categoria",
+          params: { categoria: document.categoria ?? "" },
+        }),
+      },
     }),
     defineField({ name: "tecnica", title: "Técnica", type: "string" }),
     defineField({
@@ -61,7 +70,8 @@ export const artwork = defineType({
     defineField({
       name: "destacada",
       title: "Destacada",
-      description: "Actívalo para que la obra aparezca en la página de inicio.",
+      description:
+        'Actívalo para que la obra aparezca en "Obras seleccionadas" de la página de inicio. Las fotos de fondo del hero se eligen en el apartado Hero de inicio.',
       type: "boolean",
       initialValue: false,
     }),

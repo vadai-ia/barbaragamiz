@@ -2,6 +2,7 @@ import { defineConfig } from "sanity";
 import { structureTool } from "sanity/structure";
 import { visionTool } from "@sanity/vision";
 import { apiVersion, dataset, projectId } from "./src/sanity/env";
+import { HERO_ID } from "./src/sanity/hero";
 import { schemaTypes } from "./src/sanity/schemaTypes";
 import { structure } from "./src/sanity/structure";
 
@@ -36,6 +37,23 @@ export default defineConfig({
         value: { categoria: "Fotografía" },
       },
     ],
+  },
+  document: {
+    // Botón general "Crear": sin la "Obra" genérica (para eso están Pintura,
+    // Escultura y Fotografía) ni el hero, que es un documento único.
+    newDocumentOptions: (prev, { creationContext }) =>
+      prev.filter(
+        ({ templateId }) =>
+          templateId !== HERO_ID &&
+          !(creationContext.type === "global" && templateId === "artwork")
+      ),
+    actions: (prev, { schemaType }) =>
+      schemaType === HERO_ID
+        ? prev.filter(
+            ({ action }) =>
+              !["delete", "duplicate", "unpublish"].includes(action ?? "")
+          )
+        : prev,
   },
   plugins: [
     structureTool({ structure }),

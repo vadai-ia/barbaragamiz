@@ -30,6 +30,15 @@ export interface Artwork {
   serie?: SerieRef;
 }
 
+/** Una foto de fondo del hero: una obra del catálogo o una foto suelta. */
+export type HeroSlide = Pick<
+  Artwork,
+  "id" | "titulo" | "imagen" | "imagenBase"
+> & {
+  /** Encuadre (`object-position`). Sin él, la foto va centrada. */
+  posicion?: string;
+};
+
 export interface Serie {
   id: string | number;
   slug: string;
